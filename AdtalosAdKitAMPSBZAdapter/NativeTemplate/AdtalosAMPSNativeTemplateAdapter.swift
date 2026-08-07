@@ -14,7 +14,8 @@ public final class AdtalosAMPSNativeTemplateAdapter: AdtalosAMPSBaseAdapter,
     loadAfterSDKInitialization(configuration: adConfiguration) { [weak self] in
       guard let self else { return }
       let fallback = CGSize(width: UIScreen.main.bounds.width, height: 0)
-      let size = adConfiguration.adSize == .zero ? fallback : adConfiguration.adSize
+      let size = AdtalosAMPSCustomConfigAdapter.nativeTemplateAdSize
+        ?? (adConfiguration.adSize == .zero ? fallback : adConfiguration.adSize)
       let ad = FeedAd(frame: CGRect(origin: .zero, size: size), unitID: spaceId)
       self.prepare(ad, configuration: adConfiguration)
       ad.listener = self

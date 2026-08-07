@@ -9,7 +9,7 @@
 Pod::Spec.new do |spec|
 
   spec.name         = "AdtalosAdKitAMPSBZAdapter"
-  spec.version      = "1.0.1"
+  spec.version      = "1.0.2"
   spec.summary      = "AdtalosAdKit 广告 SDK 的倍孜 Adapter"
 
   spec.description  = <<-DESC

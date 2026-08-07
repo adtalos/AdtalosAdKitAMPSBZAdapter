@@ -10,7 +10,7 @@ enum AMPSBZAdapterEvent: Int32 {
 }
 
 enum AdtalosAMPSAdapterSupport {
-  static let adapterVersion = "1.0.1"
+  static let adapterVersion = "1.0.2"
 
   static func error(_ message: String, code: Int) -> NSError {
     NSError(

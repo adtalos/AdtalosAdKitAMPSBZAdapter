@@ -16,6 +16,7 @@ public final class AdtalosAMPSCustomConfigAdapter: NSObject, AMPSCustomConfigure
   private static var enableLocalLog = true
   private static var presetJoinKey: JoinKey?
   private static var presetJoinKey2: JoinKey?
+  static var nativeTemplateAdSize: CGSize?
 
   @objc public static func setIdfa(_ idfa: String) {
     presetIdfa = idfa
@@ -72,14 +73,6 @@ public final class AdtalosAMPSCustomConfigAdapter: NSObject, AMPSCustomConfigure
 
   @objc public static func startAsync(withAppId appId: String, configuration: AMPSAdSDKConfiguration, results adapterResult: @escaping AMPSCustomAdapterSDKInitStatusResults) {
     DispatchQueue.main.async {
-      if state == .success {
-        adapterResult(true)
-        return
-      }
-      pendingResults.append(adapterResult)
-      guard state != .load else { return }
-
-      state = .load
       let custom: [String: Any]? = {
         if let custom = configuration.customExtraDict["adtalos"] as? [String: Any] {
           return custom
@@ -89,6 +82,18 @@ public final class AdtalosAMPSCustomConfigAdapter: NSObject, AMPSCustomConfigure
         else { return nil }
         return (optionalInfo["adtalos"] as? [String: Any]) ?? optionalInfo
       }()
+      let feedWidth = (custom?["feedWidth"] as? NSNumber)?.doubleValue ?? 0
+      let feedHeight = (custom?["feedHeight"] as? NSNumber)?.doubleValue ?? 0
+      nativeTemplateAdSize = feedWidth > 0 && feedHeight > 0
+        ? CGSize(width: feedWidth, height: feedHeight) : nil
+      if state == .success {
+        adapterResult(true)
+        return
+      }
+      pendingResults.append(adapterResult)
+      guard state != .load else { return }
+
+      state = .load
       let token = (custom?["token"] as? String) ?? ""
       let appToken = (custom?["appToken"] as? String) ?? ""
       let idfa = (custom?["idfa"] as? String) ?? (presetIdfa.isEmpty ? configuration.customIDFA : presetIdfa)
