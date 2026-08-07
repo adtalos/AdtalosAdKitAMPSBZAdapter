@@ -44,7 +44,7 @@ public final class AdtalosAMPSNativeSelfRenderAdapter: AdtalosAMPSBaseAdapter,
           AdtalosAMPSAdapterSupport.error("Native material is invalid", code: -5101))
         return
       }
-      let item = AdtalosAMPSUnifiedNativeAd(ad: nativeAd, response: response)
+      let item = AdtalosAMPSUnifiedNativeAd(ad: nativeAd, response: response, adapter: self)
       item.title = response.title
       item.desc = response.desc
       item.iconUrl = response.iconURL
@@ -98,10 +98,16 @@ private final class AdtalosAMPSUnifiedNativeAd: AMPSUnifiedNativeAd,
 
   private weak var ad: NativeAd?
   private weak var response: NativeResponse?
+  private weak var adapter: AdtalosAMPSNativeSelfRenderAdapter?
 
-  init(ad: NativeAd, response: NativeResponse) {
+  init(
+    ad: NativeAd,
+    response: NativeResponse,
+    adapter: AdtalosAMPSNativeSelfRenderAdapter
+  ) {
     self.ad = ad
     self.response = response
+    self.adapter = adapter
     super.init()
   }
 
@@ -126,18 +132,20 @@ private final class AdtalosAMPSUnifiedNativeAd: AMPSUnifiedNativeAd,
 
   @objc func isValid() -> Bool { ad?.isLoaded ?? false }
   @objc func sendWinNotification(withInfo info: [AnyHashable: Any]) {
-    if let price = AdtalosAMPSAdapterSupport.int64(info["winPrice"]), price > 0 {
+    if let price = AdtalosAMPSAdapterSupport.int64(info[AMPS_WIN_PRICE]), price > 0 {
       ad?.sendWinNotice(price)
     } else {
       ad?.sendWinNotice()
     }
   }
   @objc func sendLossNotification(withInfo info: [AnyHashable: Any]) {
-    ad?.sendLossNotice(AdtalosAMPSAdapterSupport.lossReason(info["lossReason"]))
+    ad?.sendLossNotice(AdtalosAMPSAdapterSupport.lossReason(info[AMPS_LOSS_REASON]))
+    adapter?.removeAd()
   }
   @objc func removeAd() {
     response?.unregisterViews()
     response = nil
     ad = nil
+    adapter = nil
   }
 }

@@ -46,7 +46,7 @@ public final class AdtalosAMPSNativeTemplateAdapter: AdtalosAMPSBaseAdapter,
           AdtalosAMPSAdapterSupport.error("Native template material is invalid", code: -5001))
         return
       }
-      let wrapper = AdtalosAMPSNativeTemplateView(ad: feedAd, contentView: view)
+      let wrapper = AdtalosAMPSNativeTemplateView(ad: feedAd, contentView: view, adapter: self)
       self.nativeView = wrapper
       self.viewsArray = [wrapper]
       self.didLoad()
@@ -73,11 +73,17 @@ private final class AdtalosAMPSNativeTemplateView: UIView, AMPSCustomNativeViewP
   @objc weak var viewController: UIViewController?
 
   private weak var ad: FeedAd?
+  private weak var adapter: AdtalosAMPSNativeTemplateAdapter?
   private var frameObserver: NSKeyValueObservation?
   private var isRenderRequested = false
 
-  init(ad: FeedAd, contentView: UIView) {
+  init(
+    ad: FeedAd,
+    contentView: UIView,
+    adapter: AdtalosAMPSNativeTemplateAdapter
+  ) {
     self.ad = ad
+    self.adapter = adapter
     super.init(frame: contentView.frame)
     contentView.frame = bounds
     contentView.autoresizingMask = [.flexibleWidth]
@@ -139,18 +145,20 @@ private final class AdtalosAMPSNativeTemplateView: UIView, AMPSCustomNativeViewP
   @objc func isValid() -> Bool { ad?.isLoaded ?? false }
   @objc func eCPM() -> Int { Int(ad?.price ?? 0) }
   @objc func sendWinNotification(withInfo info: [AnyHashable: Any]) {
-    if let price = AdtalosAMPSAdapterSupport.int64(info["winPrice"]), price > 0 {
+    if let price = AdtalosAMPSAdapterSupport.int64(info[AMPS_WIN_PRICE]), price > 0 {
       ad?.sendWinNotice(price)
     } else {
       ad?.sendWinNotice()
     }
   }
   @objc func sendLossNotification(withInfo info: [AnyHashable: Any]) {
-    ad?.sendLossNotice(AdtalosAMPSAdapterSupport.lossReason(info["lossReason"]))
+    ad?.sendLossNotice(AdtalosAMPSAdapterSupport.lossReason(info[AMPS_LOSS_REASON]))
+    adapter?.removeAd()
   }
   @objc func removeAd() {
     frameObserver?.invalidate()
     frameObserver = nil
+    adapter = nil
     removeFromSuperview()
     viewDelegate = nil
   }

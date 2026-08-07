@@ -10,7 +10,7 @@ enum AMPSBZAdapterEvent: Int32 {
 }
 
 enum AdtalosAMPSAdapterSupport {
-  static let adapterVersion = "1.0.0"
+  static let adapterVersion = "1.0.1"
 
   static func error(_ message: String, code: Int) -> NSError {
     NSError(
@@ -123,9 +123,11 @@ public class AdtalosAMPSBaseAdapter: NSObject, AMPSCustomBaseProtocol {
 
   @objc public func sendLossNotification(withInfo lossInfo: [AnyHashable: Any]) {
     ad?.sendLossNotice(AdtalosAMPSAdapterSupport.lossReason(lossInfo[AMPS_LOSS_REASON]))
+    removeAd()
   }
 
   @objc public func removeAd() {
+    isLoadAdSuccess = false
     let oldAd = ad
     ad = nil
     oldAd?.listener = nil
@@ -156,6 +158,7 @@ public class AdtalosAMPSBaseAdapter: NSObject, AMPSCustomBaseProtocol {
         error: AdtalosAMPSAdapterSupport.error("Adtalos bidding price is invalid", code: 250401),
         ext: adConfiguration?.ext ?? [:]
       )
+      removeAd()
       return
     }
     bidDelegate?.requestBiddingPriceSuccess?(

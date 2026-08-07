@@ -28,7 +28,18 @@ public final class AdtalosAMPSRewardVideoAdapter: AdtalosAMPSBaseAdapter,
       )
       return
     }
-    DispatchQueue.main.async { _ = ad.show() }
+    let presentingViewController = viewController as UIViewController?
+    DispatchQueue.main.async {
+      if let presentingViewController {
+        _ = ad.show(
+          viewController: presentingViewController,
+          frame: .zero,
+          autoCloseViewController: false
+        )
+      } else {
+        _ = ad.show()
+      }
+    }
   }
 
   @MainActor override func reportLoadSuccess() {
