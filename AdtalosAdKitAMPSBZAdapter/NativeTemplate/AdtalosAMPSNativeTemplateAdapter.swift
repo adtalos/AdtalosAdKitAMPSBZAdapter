@@ -16,7 +16,25 @@ public final class AdtalosAMPSNativeTemplateAdapter: AdtalosAMPSBaseAdapter,
       let fallback = CGSize(width: UIScreen.main.bounds.width, height: 0)
       let size = AdtalosAMPSCustomConfigAdapter.nativeTemplateAdSize
         ?? (adConfiguration.adSize == .zero ? fallback : adConfiguration.adSize)
-      let ad = FeedAd(frame: CGRect(origin: .zero, size: size), unitID: spaceId)
+      let useFixedHeight: Bool
+      // App 配置优先读取 parameter，其次读取 customExtraDict；均未配置时使用自适应高度。
+      switch adConfiguration.parameter["adtalos_use_fixed_height"]
+        ?? (adConfiguration.customExtraDict["adtalos"] as? [String: Any])?["adtalos_use_fixed_height"]
+      {
+      case let value as Bool:
+        useFixedHeight = value
+      case let value as String:
+        useFixedHeight = value.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "true"
+      default:
+        useFixedHeight = false
+      }
+      let ad = FeedAd(
+        frame: CGRect(
+          x: 0, y: 0, width: size.width,
+          height: useFixedHeight && size.height > 0 ? size.height : 0
+        ),
+        unitID: spaceId
+      )
       self.prepare(ad, configuration: adConfiguration)
       ad.listener = self
       ad.videoListener = self
@@ -154,7 +172,6 @@ private final class AdtalosAMPSNativeTemplateView: UIView, AMPSCustomNativeViewP
   }
   @objc func sendLossNotification(withInfo info: [AnyHashable: Any]) {
     ad?.sendLossNotice(AdtalosAMPSAdapterSupport.lossReason(info[AMPS_LOSS_REASON]))
-    adapter?.removeAd()
   }
   @objc func removeAd() {
     frameObserver?.invalidate()

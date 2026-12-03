@@ -20,26 +20,34 @@ public final class AdtalosAMPSRewardVideoAdapter: AdtalosAMPSBaseAdapter,
   }
 
   @objc public func showRewardedVideo(in viewController: UIViewController) {
-    guard let ad = ad as? RewardVideoAd, ad.isLoaded else {
-      customDelegate?.rewardedVideoAdShowFail?(
-        self,
-        error: AdtalosAMPSAdapterSupport.error("Reward video not ready", code: -2001),
-        ext: adConfiguration?.ext ?? [:]
-      )
+    guard let ad = ad as? RewardVideoAd else {
+      reportShowFailure()
       return
     }
     let presentingViewController = viewController as UIViewController?
-    DispatchQueue.main.async {
+    DispatchQueue.main.async { [weak self] in
+      let didShow: Bool
       if let presentingViewController {
-        _ = ad.show(
+        didShow = ad.show(
           viewController: presentingViewController,
           frame: .zero,
           autoCloseViewController: false
         )
       } else {
-        _ = ad.show()
+        didShow = ad.show()
+      }
+      if !didShow {
+        self?.reportShowFailure()
       }
     }
+  }
+
+  private func reportShowFailure() {
+    customDelegate?.rewardedVideoAdShowFail?(
+      self,
+      error: AdtalosAMPSAdapterSupport.error("Reward video not ready", code: -2001),
+      ext: adConfiguration?.ext ?? [:]
+    )
   }
 
   @MainActor override func reportLoadSuccess() {

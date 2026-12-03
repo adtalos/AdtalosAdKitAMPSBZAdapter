@@ -10,7 +10,7 @@ enum AMPSBZAdapterEvent: Int32 {
 }
 
 enum AdtalosAMPSAdapterSupport {
-  static let adapterVersion = "1.0.2"
+  static let adapterVersion = "1.0.5"
 
   static func error(_ message: String, code: Int) -> NSError {
     NSError(
@@ -123,7 +123,6 @@ public class AdtalosAMPSBaseAdapter: NSObject, AMPSCustomBaseProtocol {
 
   @objc public func sendLossNotification(withInfo lossInfo: [AnyHashable: Any]) {
     ad?.sendLossNotice(AdtalosAMPSAdapterSupport.lossReason(lossInfo[AMPS_LOSS_REASON]))
-    removeAd()
   }
 
   @objc public func removeAd() {

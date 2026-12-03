@@ -20,12 +20,8 @@ public final class AdtalosAMPSSplashAdapter: AdtalosAMPSBaseAdapter, AMPSCustomS
   }
 
   @objc public func showSplashView(in window: UIWindow) {
-    guard let ad = ad as? SplashAd, ad.isLoaded else {
-      customDelegate?.splashAdShowFail?(
-        self,
-        error: AdtalosAMPSAdapterSupport.error("Splash not ready", code: -3001),
-        ext: adConfiguration?.ext ?? [:]
-      )
+    guard let ad = ad as? SplashAd else {
+      reportShowFailure()
       return
     }
     DispatchQueue.main.async { [weak self, weak window] in
@@ -33,26 +29,39 @@ public final class AdtalosAMPSSplashAdapter: AdtalosAMPSBaseAdapter, AMPSCustomS
       // AMPS 接口要求传入 Window，但内部统一使用根控制器承载广告视图。
       guard let viewController = window.rootViewController else {
         // 没有根控制器时使用广告对象的默认展示逻辑兜底。
-        ad.show()
+        if !ad.show() {
+          self.reportShowFailure()
+        }
         return
       }
       if let source = self.adConfiguration?.bottomView {
         let bottom = UIView(frame: CGRect(
           x: 0, y: viewController.view.bounds.height - source.bounds.height,
           width: window.bounds.width, height: source.bounds.height))
+        // 通过 VC 展示广告，保证落地页后续 present 在开屏广告之上。
+        guard ad.show(viewController: viewController, frame: CGRect(
+          x: 0, y: 0, width: viewController.view.bounds.width,
+          height: viewController.view.bounds.height - bottom.frame.height)) else {
+          self.reportShowFailure()
+          return
+        }
         source.frame = bottom.bounds
         bottom.addSubview(source)
         // 底部自定义 View 与广告放到同一个控制器层级，避免 Window 子视图遮挡落地页。
         viewController.view.addSubview(bottom)
         self.bottomView = bottom
-        // 通过 VC 展示广告，保证落地页后续 present 在开屏广告之上。
-        _ = ad.show(viewController: viewController, frame: CGRect(
-          x: 0, y: 0, width: viewController.view.bounds.width,
-          height: viewController.view.bounds.height - bottom.frame.height))
-      } else {
-        ad.show()
+      } else if !ad.show() {
+        self.reportShowFailure()
       }
     }
+  }
+
+  private func reportShowFailure() {
+    customDelegate?.splashAdShowFail?(
+      self,
+      error: AdtalosAMPSAdapterSupport.error("Splash not ready", code: -3001),
+      ext: adConfiguration?.ext ?? [:]
+    )
   }
 
   @objc public func isZoomOutAd() -> Bool { false }

@@ -140,7 +140,6 @@ private final class AdtalosAMPSUnifiedNativeAd: AMPSUnifiedNativeAd,
   }
   @objc func sendLossNotification(withInfo info: [AnyHashable: Any]) {
     ad?.sendLossNotice(AdtalosAMPSAdapterSupport.lossReason(info[AMPS_LOSS_REASON]))
-    adapter?.removeAd()
   }
   @objc func removeAd() {
     response?.unregisterViews()

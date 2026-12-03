@@ -110,6 +110,10 @@ public final class AdtalosAMPSCustomConfigAdapter: NSObject, AMPSCustomConfigure
         joinKey: presetJoinKey ?? JoinKey(),
         joinKey2: presetJoinKey2 ?? JoinKey()
       )
+      SDK.setAdnInfo(
+        platform: "ampsbz",
+        version: AdtalosAMPSAdapterSupport.adapterVersion
+      )
       SDK.initialize(config)
       AdtalosAMPSAdapterSupport.reportEvent(.ampsbzInit, ad: nil)
       state = .success

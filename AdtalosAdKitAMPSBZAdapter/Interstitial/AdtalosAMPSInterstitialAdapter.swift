@@ -20,26 +20,34 @@ public final class AdtalosAMPSInterstitialAdapter: AdtalosAMPSBaseAdapter,
   }
 
   @objc public func showInterstitialAd(in viewController: UIViewController) {
-    guard let ad = ad as? InterstitialAd, ad.isLoaded else {
-      customDelegate?.interstitialAdShowFail?(
-        self,
-        error: AdtalosAMPSAdapterSupport.error("Interstitial not ready", code: -1001),
-        ext: adConfiguration?.ext ?? [:]
-      )
+    guard let ad = ad as? InterstitialAd else {
+      reportShowFailure()
       return
     }
     let presentingViewController = viewController as UIViewController?
-    DispatchQueue.main.async {
+    DispatchQueue.main.async { [weak self] in
+      let didShow: Bool
       if let presentingViewController {
-        _ = ad.show(
+        didShow = ad.show(
           viewController: presentingViewController,
           frame: .zero,
           autoCloseViewController: false
         )
       } else {
-        _ = ad.show()
+        didShow = ad.show()
+      }
+      if !didShow {
+        self?.reportShowFailure()
       }
     }
+  }
+
+  private func reportShowFailure() {
+    customDelegate?.interstitialAdShowFail?(
+      self,
+      error: AdtalosAMPSAdapterSupport.error("Interstitial not ready", code: -1001),
+      ext: adConfiguration?.ext ?? [:]
+    )
   }
 
   @MainActor override func reportLoadSuccess() {
