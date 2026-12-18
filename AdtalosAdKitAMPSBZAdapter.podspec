@@ -9,7 +9,7 @@
 Pod::Spec.new do |spec|
 
   spec.name         = "AdtalosAdKitAMPSBZAdapter"
-  spec.version      = "1.0.6"
+  spec.version      = "1.0.7"
   spec.summary      = "AdtalosAdKit 广告 SDK 的倍孜 Adapter"
 
   spec.description  = <<-DESC
@@ -34,7 +34,7 @@ Pod::Spec.new do |spec|
   }
 
   spec.dependency 'AdtalosAdKit', '~> 1.1.10'
-  spec.dependency 'AMPSAdSDK', '~> 5.1.3.2'
+  spec.dependency 'AMPSAdSDK', '~> 5.1.4.0'
 
   spec.swift_versions = ["5.7"]
 
